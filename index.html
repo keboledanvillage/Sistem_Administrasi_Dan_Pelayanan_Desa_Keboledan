@@ -26,7 +26,7 @@
     }
     .login-bg {
       background-image: linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.55)),
-        url('https://png.pngtree.com/background/20220730/original/pngtree-hut-asian-paddy-rice-field-agriculture-nature-view-illustration-picture-image_1881190.jpg');
+        url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTHgxOUDoglWjqU8uGAZAl_WTBIP3NR9E4XWYZElTzXkQ&s=10');
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
@@ -359,20 +359,7 @@
           <li>Salin kode <code>Code.gs</code> di bawah ini, lalu simpan dan klik <b>Terapkan (Deploy) &rarr; Deployment Baru &rarr; Aplikasi Web</b> (Akses: <i>Siapa saja</i>).</li>
           <li>Salin URL Web App yang dihasilkan dan tempel di menu <b>Pengaturan</b> (khusus Administrator).</li>
         </ol>
-        <textarea id="gasCodeText" readonly rows="10" class="w-full p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px]">function doGet(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(e.parameter.table || 'DATA_PENDUDUK');
-  if (!sheet) return ContentService.createTextOutput(JSON.stringify([])).setMimeType(ContentService.MimeType.JSON);
-  var rows = sheet.getDataRange().getValues();
-  var headers = rows.shift();
-  var data = rows.map(function(r) {
-    var obj = {};
-    headers.forEach(function(h, i) { obj[h] = r[i]; });
-    return obj;
-  });
-  return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
+        <textarea id="gasCodeText" readonly rows="10" class="w-full p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px]">function doPost(e) {
   var payload = JSON.parse(e.postData.contents);
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(payload.table) || ss.insertSheet(payload.table);
@@ -453,8 +440,10 @@ function doPost(e) {
     function saveLS(key, val) {
       try {
         localStorage.setItem('keboledan_' + key, JSON.stringify(val));
+        return true;
       } catch (err) {
         showToast('Penyimpanan penuh atau gagal menyimpan file.', true);
+        return false;
       }
     }
 
@@ -534,7 +523,7 @@ function doPost(e) {
           const img = new Image();
           img.onload = function() {
             const canvas = document.createElement('canvas');
-            const MAX_W = 600;
+            const MAX_W = fieldKey === 'foto_peta' ? 1800 : 600;
             const scale = img.width > MAX_W ? MAX_W / img.width : 1;
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
@@ -598,6 +587,12 @@ function doPost(e) {
       'pem_mutasi': { title: 'Mutasi Penduduk', fields: ['nik:NIK', 'kk:No KK', 'nama:Nama', 'jk:Jenis Kelamin', 'ttl:TTL', 'agama:Agama', 'pendidikan:Pendidikan', 'pekerjaan:Pekerjaan', 'status:Status Kawin', 'datang_dari:Datang Dari', 'tgl_datang:Tgl Datang', 'pindah_ke:Pindah Ke', 'tgl_pindah:Tgl Pindah', 'meninggal:Meninggal', 'tgl_meninggal:Tgl Meninggal', 'keterangan:Keterangan'] },
       'pem_sementara': { title: 'Penduduk Sementara', fields: ['nik:NIK', 'kk:No KK', 'nama:Nama', 'jk:Jenis Kelamin', 'ttl:TTL', 'agama:Agama', 'pendidikan:Pendidikan', 'wn:Kewarganegaraan', 'datang_dari:Datang Dari', 'tgl_datang:Pada Tanggal', 'alamat:Alamat Tempat Tinggal', 'keterangan:Keterangan'] },
 
+      'pem_bpd_data': { title: 'Data Anggota BPD', fields: ['nama:Nama', 'nik:NIK', 'jk:Jenis Kelamin', 'ttl:TTL', 'jabatan:Jabatan di BPD', 'wilayah:Wilayah/Keterwakilan', 'pendidikan:Pendidikan', 'alamat:Alamat', 'hp:No HP', 'periode:Masa Jabatan', 'sk:No & Tgl SK', 'keterangan:Keterangan', 'foto_anggota:Foto Anggota BPD'] },
+      'pem_bpd_keg': { title: 'Kegiatan BPD', fields: ['tgl:Tanggal', 'kegiatan:Nama Kegiatan', 'tempat:Tempat', 'pimpinan:Pimpinan Rapat', 'peserta:Jumlah Peserta', 'hasil:Hasil/Kesepakatan', 'keterangan:Keterangan', 'foto_kegiatan:Foto Kegiatan', 'foto_berkas:Berita Acara (JPG/PDF/Word)'] },
+      'dtks_data': { title: 'DTKS (Data Terpadu Kesejahteraan Sosial)', fields: ['nik:NIK', 'kk:No KK', 'nama:Nama Kepala Keluarga', 'alamat:Alamat', 'rtrw:RT/RW', 'jml:Jumlah Anggota Keluarga', 'pekerjaan:Pekerjaan', 'desil:Desil', 'bansos:Bantuan Diterima (PKH/BPNT/PBI/BLT)', 'status:Status (Aktif/Usulan/Tidak Layak)', 'keterangan:Keterangan', 'foto_rumah:Foto Rumah'] },
+      'peta_blok': { title: 'Peta Blok Tanah', fields: ['blok:Nomor Blok', 'nama_blok:Nama Blok', 'rtrw:RT/RW', 'persil:Nomor Persil', 'bidang:Jumlah Bidang', 'luas:Luas (m2)', 'utara:Batas Utara', 'selatan:Batas Selatan', 'timur:Batas Timur', 'barat:Batas Barat', 'keterangan:Keterangan', 'foto_peta:Gambar Peta Blok (JPG/PDF)'] },
+      'arsip_undangan': { title: 'Arsip Undangan', fields: ['tgl:Tgl Surat', 'no_surat:No Surat', 'perihal:Perihal', 'kepada:Kepada', 'acara:Acara', 'tempat:Tempat'] },
+
       'keu_bank': { title: 'Bank Desa', fields: ['tgl:Tgl Transaksi', 'uraian:Uraian Transaksi', 'bukti:Bukti Transaksi', 'setoran:Setoran (Masuk)', 'bunga:Bunga Bank', 'pajak:Pajak (Keluar)', 'adm:Biaya Admin', 'saldo:Saldo'] },
       'keu_spj': { title: 'SPJ Kegiatan', fields: ['jenis:Jenis SPJ', 'sumber_dana:Sumber Dana', 'volume:Volume', 'biaya:Biaya', 'lokasi:Lokasi', 'tgl_buat:Tgl SPJ Dibuat', 'tgl_kirim:Tgl SPJ Dikirim', 'keterangan:Keterangan'] },
       'keu_kpk': { title: 'Kas Pembantu Kegiatan', fields: ['bidang:Bidang', 'kegiatan:Kegiatan', 'uraian:Uraian', 'bendahara:Dari Bendahara', 'swadaya:Swadaya', 'bukti:No Bukti', 'belanja_bj:Belanja Brg/Jasa', 'belanja_modal:Belanja Modal', 'pengembalian:Pengembalian', 'saldo:Saldo/Kas'] },
@@ -652,7 +647,9 @@ function doPost(e) {
       { id: 'pemerintahan', label: 'Pemerintahan', icon: 'fa-landmark', subs: [
         { id: 'pem_penduduk', label: '1. Data Penduduk' },
         { id: 'pem_mutasi', label: '2. Mutasi Penduduk' },
-        { id: 'pem_sementara', label: '3. Penduduk Sementara' }
+        { id: 'pem_sementara', label: '3. Penduduk Sementara' },
+        { id: 'pem_bpd_data', label: '4. Data Anggota BPD' },
+        { id: 'pem_bpd_keg', label: '5. Kegiatan BPD' }
       ]},
       { id: 'pelayanan', label: 'Pelayanan', icon: 'fa-file-signature', subs: [
         { id: 'pel_sk', label: '1. Surat Keterangan' },
@@ -677,7 +674,8 @@ function doPost(e) {
         { id: 'tu_inventaris', label: '3. Inventaris Desa' },
         { id: 'tu_musyawarah', label: '4. Preferensi Musyawarah' },
         { id: 'tu_register', label: '5. Register Pelayanan Surat' },
-        { id: 'tu_tamu', label: '6. Catatan Tamu' }
+        { id: 'tu_tamu', label: '6. Catatan Tamu' },
+        { id: 'tu_undangan', label: '7. Buat Undangan' }
       ]},
       { id: 'perencanaan', label: 'Perencanaan', icon: 'fa-chart-line', subs: [
         { id: 'per_apbdes', label: '1. APBDes & Grafik' },
@@ -686,7 +684,7 @@ function doPost(e) {
         { id: 'per_keg_pembangunan', label: '4. Kegiatan Pembangunan' },
         { id: 'per_rab', label: '5. RAB per Bidang' }
       ]},
-      { id: 'pertanahan', label: 'Pertanahan', icon: 'fa-map-location-dot', subs: [
+      { id: 'pertanahan', label: 'Pertanahan', icon: 'fa-map-location-dot', roles: ['administrator', 'kesra', 'sekdes'], subs: [
         { id: 'tnh_waris', label: '1. Surat Keterangan Waris (SKW)' },
         { id: 'tnh_akta', label: '2. Pengajuan Akta Tanah' },
         { id: 'tnh_sporadik', label: '3. Sporadik' },
@@ -709,6 +707,8 @@ function doPost(e) {
         { id: 'arsip_pernikahan', label: '5. Arsip Pernikahan' }
       ]},
       { id: 'pbb', label: 'Data PBB', icon: 'fa-receipt' },
+      { id: 'dtks', label: 'DTKS', icon: 'fa-hand-holding-heart' },
+      { id: 'petablok', label: 'Peta Blok Tanah', icon: 'fa-map' },
       { id: 'pengaturan', label: 'Pengaturan', icon: 'fa-gear', adminOnly: true }
     ];
 
@@ -737,9 +737,15 @@ function doPost(e) {
     }
 
     // ---------- NAVIGASI ----------
+    function canAccess(menu) {
+      if (!menu || !currentUser) return false;
+      if (menu.adminOnly && currentUser.user !== 'administrator') return false;
+      return !menu.roles || menu.roles.includes(currentUser.user);
+    }
+
     function renderTopNav() {
       document.getElementById('topNavMenu').innerHTML = MENUS
-        .filter(m => !m.adminOnly || (currentUser && currentUser.user === 'administrator'))
+        .filter(canAccess)
         .map(m => {
           const active = currentMenu === m.id ? 'bg-green-800 text-white font-bold shadow' : 'text-green-950 hover:bg-green-300/70';
           return `<button onclick="selectMenu('${m.id}')" class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap transition flex items-center gap-1.5 ${active}">
@@ -749,9 +755,10 @@ function doPost(e) {
     }
 
     function selectMenu(menuId) {
+      const menuObj = MENUS.find(m => m.id === menuId);
+      if (!canAccess(menuObj)) { showToast('Akses ditolak.', true); return; }
       currentMenu = menuId;
       editingRowIndex = null;
-      const menuObj = MENUS.find(m => m.id === menuId);
       renderTopNav();
       const subBar = document.getElementById('subMenuBar');
       const subItems = document.getElementById('subMenuItems');
@@ -769,6 +776,8 @@ function doPost(e) {
         currentSubMenu = null;
         if (menuId === 'beranda') renderBeranda();
         else if (menuId === 'pbb') renderTableModule('pbb_data');
+        else if (menuId === 'dtks') renderTableModule('dtks_data');
+        else if (menuId === 'petablok') renderTableModule('peta_blok');
         else if (menuId === 'pengaturan') renderPengaturan();
       }
     }
@@ -786,7 +795,11 @@ function doPost(e) {
 
     function renderSubContent(subId) {
       if (!subId) return;
-      if (TABLE_SCHEMAS[subId]) renderTableModule(subId);
+      if ((subId.startsWith('tnh_') || subId === 'arsip_pertanahan') && !canAccess(MENUS.find(m => m.id === 'pertanahan'))) {
+        showToast('Akses ditolak.', true); return;
+      }
+      if (subId === 'tu_undangan') renderUndanganForm();
+      else if (TABLE_SCHEMAS[subId]) renderTableModule(subId);
       else if (subId === 'pel_lain') renderPelayananLainForm(currentLainTab);
       else if (subId.startsWith('pel_')) renderPelayananForm(subId);
       else if (subId.startsWith('tnh_')) renderPertanahanForm(subId);
@@ -886,25 +899,26 @@ function doPost(e) {
     }
 
     // ---------- TABEL REKAP & ARSIP ----------
-    function renderArchiveRowsHTML(tableKey, rows, fields) {
+    function renderArchiveRowsHTML(tableKey, rows, fields, allRows = rows) {
       if (!rows.length) {
         return `<tr><td colspan="${fields.length + 2}" class="p-5 text-center text-slate-400">Belum ada arsip data yang cocok.</td></tr>`;
       }
       const isPertanahan = tableKey === 'arsip_pertanahan';
       const isPelayanan = tableKey === 'arsip_pelayanan';
-      return rows.map((r, i) => `
+      return rows.map((r, n) => { const i = allRows.indexOf(r); return `
         <tr class="hover:bg-[#f7f2e7]">
-          <td class="p-2.5">${i + 1}</td>
+          <td class="p-2.5">${n + 1}</td>
           ${fields.map(f => `<td class="p-2.5 whitespace-nowrap">${esc(r[f.key] || '-')}</td>`).join('')}
           <td class="p-2.5 text-center whitespace-nowrap space-x-1">
             <button type="button" onclick="previewSingleRow('${tableKey}', ${i})" title="Pratinjau Surat" class="px-2 py-1 rounded bg-blue-100 hover:bg-blue-200 text-blue-700 text-[11px]"><i class="fa-solid fa-eye"></i></button>
             ${isPertanahan ? `<button type="button" onclick="editPertanahanArchive(${i})" title="Edit Dokumen" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px]"><i class="fa-solid fa-pen-to-square"></i></button>` : ''}
             ${isPelayanan ? `<button type="button" onclick="editPelayananArchive(${i})" title="Edit & Pratinjau Surat" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px]"><i class="fa-solid fa-pen-to-square"></i></button>` : ''}
+            ${tableKey === 'arsip_undangan' ? `<button type="button" onclick="renderUndanganForm(${i})" title="Edit Undangan" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-800 text-[11px]"><i class="fa-solid fa-pen-to-square"></i></button>` : ''}
             <button type="button" onclick="printSingleRowDirect('${tableKey}', ${i})" title="Cetak Dokumen" class="px-2 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-700 text-[11px]"><i class="fa-solid fa-print"></i></button>
             <button type="button" onclick="deleteArchiveRow('${tableKey}', ${i})" title="Hapus" class="px-2 py-1 rounded bg-red-100 hover:bg-red-200 text-red-700 text-[11px]"><i class="fa-solid fa-trash"></i></button>
           </td>
         </tr>
-      `).join('');
+      `; }).join('');
     }
 
     function filterArchiveRows(tableKey) {
@@ -916,7 +930,7 @@ function doPost(e) {
       const filtered = !q ? rows : rows.filter(r => fields.some(f => String(r[f.key] || '').toLowerCase().includes(q)));
       const tbody = document.getElementById('archiveBody_' + tableKey);
       const countEl = document.getElementById('archiveCount_' + tableKey);
-      if (tbody) tbody.innerHTML = renderArchiveRowsHTML(tableKey, filtered, fields);
+      if (tbody) tbody.innerHTML = renderArchiveRowsHTML(tableKey, filtered, fields, rows);
       if (countEl) countEl.textContent = filtered.length;
     }
 
@@ -1047,7 +1061,24 @@ function doPost(e) {
         rabTotal = rows.reduce((acc, r) => acc + (parseFloat(String(r.jumlah || '0').replace(/[^\d.-]/g, '')) || 0), 0);
       }
 
+      const petaList = tableKey === 'peta_blok' ? rows.filter(r => isImageData(r.foto_peta)) : [];
+
       document.getElementById('contentArea').innerHTML = `
+        ${petaList.length ? `
+          <div class="cream-card rounded-2xl p-5 shadow-sm mb-5">
+            <h3 class="text-base font-bold text-[#4a3226] mb-3"><i class="fa-solid fa-map text-green-700 mr-2"></i>Galeri Peta Blok (klik untuk memperbesar)</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${petaList.map(r => {
+                const judul = esc('Blok ' + (r.blok || '-') + ' ' + (r.nama_blok || ''));
+                return `<figure class="bg-white border border-[#d6c3a5] rounded-xl p-2">
+                  <img src="${esc(r.foto_peta)}" data-title="${judul}" onclick="openPhotoModal(this.src, this.dataset.title)" alt="${judul}" class="w-full h-44 object-contain cursor-pointer" />
+                  <figcaption class="text-xs font-semibold text-center mt-1">${judul}</figcaption>
+                </figure>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
         ${isApbdes ? `
           <div class="cream-card rounded-2xl p-5 shadow-sm mb-5">
             <h3 class="text-base font-bold text-[#4a3226] mb-3"><i class="fa-solid fa-chart-column text-green-700 mr-2"></i>Grafik Laporan APBDes</h3>
@@ -1165,13 +1196,13 @@ function doPost(e) {
       if (isApbdes) renderAPBDesChartCanvas('apbdesChart');
     }
 
-    function renderTableRowsHTML(tableKey, rows, fields) {
+    function renderTableRowsHTML(tableKey, rows, fields, allRows = rows) {
       if (!rows.length) {
         return `<tr><td colspan="${fields.length + 2}" class="p-6 text-center text-slate-400">Belum ada data.</td></tr>`;
       }
-      return rows.map((r, i) => `
+      return rows.map((r, n) => { const i = allRows.indexOf(r); return `
         <tr class="hover:bg-[#f7f2e7]">
-          <td class="p-2.5">${i + 1}</td>
+          <td class="p-2.5">${n + 1}</td>
           ${fields.map(f => {
             const val = r[f.key];
             if (isPhotoField(f.key)) {
@@ -1195,7 +1226,7 @@ function doPost(e) {
             <button onclick="deleteTableRow('${tableKey}', ${i})" title="Hapus Data" class="px-2 py-1 rounded bg-red-100 hover:bg-red-200 text-red-700 text-[11px]"><i class="fa-solid fa-trash"></i></button>
           </td>
         </tr>
-      `).join('');
+      `; }).join('');
     }
 
     function saveTableRow(e, tableKey) {
@@ -1214,15 +1245,17 @@ function doPost(e) {
         if (!obj.persentase && pagu > 0 && real >= 0) obj.persentase = ((real / pagu) * 100).toFixed(1) + '%';
       }
       const rows = loadLS('tbl_' + tableKey, []);
-      if (editingRowIndex !== null && rows[editingRowIndex]) {
+      const isEdit = editingRowIndex !== null && !!rows[editingRowIndex];
+      if (isEdit) {
+        // lampiran lama dipertahankan bila tidak ada file baru
+        Object.keys(obj).forEach(k => { if (isPhotoField(k) && !obj[k]) delete obj[k]; });
         rows[editingRowIndex] = { ...rows[editingRowIndex], ...obj };
-        editingRowIndex = null;
-        showToast('Data berhasil diperbarui!');
       } else {
         rows.unshift(obj);
-        showToast('Data berhasil disimpan!');
       }
-      saveLS('tbl_' + tableKey, rows);
+      if (!saveLS('tbl_' + tableKey, rows)) return;
+      editingRowIndex = null;
+      showToast(isEdit ? 'Data berhasil diperbarui!' : 'Data berhasil disimpan!');
       e.target.reset();
       renderTableModule(tableKey);
     }
@@ -1293,7 +1326,7 @@ function doPost(e) {
       const fields = schema.fields.map(f => ({ key: f.split(':')[0], label: f.split(':')[1] }));
       const rows = loadLS('tbl_' + tableKey, []);
       const filtered = !q ? rows : rows.filter(r => fields.some(f => !isPhotoField(f.key) && String(r[f.key] || '').toLowerCase().includes(q)));
-      document.getElementById('tableBody').innerHTML = renderTableRowsHTML(tableKey, filtered, fields);
+      document.getElementById('tableBody').innerHTML = renderTableRowsHTML(tableKey, filtered, fields, rows);
       document.getElementById('rowCount').textContent = filtered.length;
     }
 
@@ -1314,7 +1347,7 @@ function doPost(e) {
       const pekerjaan = row.pekerjaan || '-';
       const alamat = row.alamat || ('Desa ' + settings.desa + ' Kec. ' + settings.kecamatan + ' Kab. ' + settings.kabupaten);
       const keperluan = row.keperluan || '-';
-      const ket = row.ket || 'Berdasarkan Surat Keterangan Dari Ketua Rukun Tetangga, bahwa yang bersangkutan betul warga Desa Keboledan Kecamatan Wanasari Kabupaten Brebes yang beralamat pada alamat tersebut diatas.';
+      const ket = row.ket || 'Berdasarkan Surat Keterangan Dari Ketua Rukun Tetangga, bahwa yang bersangkutan betul warga Desa Keboledan Kecamatan Wanasari Kabupaten Brebes.';
       const ttdJabatan = row.ttdJabatan || (`KEPALA DESA ${settings.desa}`);
       const ttdNama = row.ttdNama || settings.kades;
       const tglTampil = row.tgl ? formatTanggalIndo(row.tgl) : formatTanggalIndo();
@@ -1464,6 +1497,10 @@ function doPost(e) {
         const row = loadLS('tbl_arsip_pelayanan', [])[idx];
         if (row) { previewPelayananFromArchive(row); return; }
       }
+      if (tableKey === 'arsip_undangan') {
+        const row = loadLS('tbl_arsip_undangan', [])[idx];
+        if (row) { openPrintModal('Undangan - ' + (row.acara || ''), buildUndanganHtml(row), 'a4-portrait'); return; }
+      }
       const schema = TABLE_SCHEMAS[tableKey];
       const html = buildSingleRowHTML(tableKey, idx);
       if (html) openPrintModal('Pratinjau ' + schema.title, html, 'a4-portrait');
@@ -1574,7 +1611,7 @@ function doPost(e) {
             </div>
             <div class="flex flex-wrap gap-2">
               <button onclick="selectMenu('pelayanan')" class="px-4 py-2 rounded-xl bg-[#5c4033] hover:bg-[#4a3226] text-white text-xs font-semibold shadow"><i class="fa-solid fa-file-signature mr-1"></i> Buat Surat</button>
-              <button onclick="selectMenu('pertanahan')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow"><i class="fa-solid fa-map-location-dot mr-1"></i> Pertanahan</button>
+              ${canAccess(MENUS.find(m => m.id === 'pertanahan')) ? `<button onclick="selectMenu('pertanahan')" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold shadow"><i class="fa-solid fa-map-location-dot mr-1"></i> Pertanahan</button>` : ''}
               <button onclick="selectMenu('pernikahan')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow"><i class="fa-solid fa-heart mr-1"></i> Pernikahan (N1-N5)</button>
             </div>
           </div>
@@ -1660,7 +1697,7 @@ function doPost(e) {
             <div><label class="font-semibold text-[#5c4033]">Pekerjaan</label><input id="pl_pekerjaan" class="w-full mt-1 px-3 py-1.5 rounded-lg border border-[#d6c3a5] bg-white" /></div>
             <div><label class="font-semibold text-[#5c4033]">Alamat</label><input id="pl_alamat" class="w-full mt-1 px-3 py-1.5 rounded-lg border border-[#d6c3a5] bg-white" /></div>
             <div class="sm:col-span-2"><label class="font-semibold text-[#5c4033]">Keperluan</label><input id="pl_keperluan" class="w-full mt-1 px-3 py-1.5 rounded-lg border border-[#d6c3a5] bg-white" /></div>
-            <div class="sm:col-span-2"><label class="font-semibold text-[#5c4033]">Keterangan Tambahan</label><textarea id="pl_ket" rows="2" class="w-full mt-1 px-3 py-1.5 rounded-lg border border-[#d6c3a5] bg-white">Berdasarkan Surat Keterangan Dari Ketua Rukun Tetangga, bahwa yang bersangkutan betul warga Desa Keboledan Kecamatan Wanasari Kabupaten Brebes yang beralamat pada alamat tersebut diatas.</textarea></div>
+            <div class="sm:col-span-2"><label class="font-semibold text-[#5c4033]">Keterangan Tambahan</label><textarea id="pl_ket" rows="2" class="w-full mt-1 px-3 py-1.5 rounded-lg border border-[#d6c3a5] bg-white">Berdasarkan Surat Keterangan Dari Ketua Rukun Tetangga, bahwa yang bersangkutan betul warga Desa Keboledan Kecamatan Wanasari Kabupaten Brebes.</textarea></div>
             <div class="sm:col-span-2 flex justify-end mt-2">
               <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow"><i class="fa-solid fa-eye mr-1"></i> Pratinjau Dulu Sebelum Cetak</button>
             </div>
@@ -3276,6 +3313,84 @@ function doPost(e) {
       openPrintModal(`Dokumen Pernikahan ${modelCode}`, html, 'a4-portrait');
     }
 
+    // ---------- BUAT UNDANGAN ----------
+    const UNDANGAN_FIELDS = [
+      ['no_surat', 'Nomor Surat', 'text'], ['tgl', 'Tanggal Surat', 'date'],
+      ['sifat', 'Sifat', 'text'], ['lampiran', 'Lampiran', 'text'],
+      ['perihal', 'Perihal', 'text'], ['acara', 'Acara', 'text'],
+      ['tgl_acara', 'Tanggal Acara', 'date'], ['waktu', 'Waktu', 'text'],
+      ['tempat', 'Tempat', 'text']
+    ];
+    let editingUndanganIndex = null;
+
+    function renderUndanganForm(idx = null) {
+      const row = idx === null ? null : loadLS('tbl_arsip_undangan', [])[idx];
+      editingUndanganIndex = row ? idx : null;
+      const hariIni = new Date().toLocaleDateString('en-CA');
+      const d = row || { no_surat: generateNomorSurat('005'), tgl: hariIni, sifat: 'Penting', lampiran: '-', perihal: 'Undangan', waktu: '09.00 WIB s/d selesai', tempat: 'Balai Desa ' + settings.desa, ttd: 'kades' };
+      const cls = 'w-full mt-1 px-3 py-1.5 rounded-lg border border-[#d6c3a5] bg-white';
+      document.getElementById('contentArea').innerHTML = `
+        <div class="cream-card rounded-2xl p-5 shadow-sm max-w-5xl mx-auto">
+          <h2 class="text-lg font-bold text-[#4a3226] mb-3"><i class="fa-solid fa-envelope-open-text text-amber-600 mr-2"></i>${row ? 'Edit' : 'Buat'} Undangan</h2>
+          <form onsubmit="saveUndangan(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            ${UNDANGAN_FIELDS.map(([k, label, type]) => `<div><label class="font-semibold">${label}</label><input id="un_${k}" type="${type}" value="${esc(d[k] || '')}" ${['no_surat', 'tgl', 'acara', 'tgl_acara'].includes(k) ? 'required' : ''} class="${cls}"></div>`).join('')}
+            <div><label class="font-semibold">Penandatangan</label>
+              <select id="un_ttd" class="${cls}">
+                <option value="kades" ${d.ttd === 'kades' ? 'selected' : ''}>KEPALA DESA : ${esc(settings.kades)}</option>
+                <option value="sekdes" ${d.ttd === 'sekdes' ? 'selected' : ''}>SEKRETARIS DESA : ${esc(settings.sekdes)}</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2"><label class="font-semibold">Kepada Yth : (satu nama per baris, tiap nama mendapat satu lembar)</label><textarea id="un_kepada" rows="4" required class="${cls}">${esc(d.kepada || '')}</textarea></div>
+            <div class="sm:col-span-2"><label class="font-semibold">Catatan (opsional)</label><textarea id="un_catatan" rows="2" class="${cls}">${esc(d.catatan || '')}</textarea></div>
+            <div class="sm:col-span-2 flex justify-end gap-2">
+              ${row ? `<button type="button" onclick="renderUndanganForm()" class="px-4 py-2 rounded-xl bg-slate-500 text-white font-bold">Batal Edit</button>` : ''}
+              <button type="submit" class="px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow"><i class="fa-solid fa-eye mr-1"></i> Simpan & Pratinjau</button>
+            </div>
+          </form>
+        </div>
+        ${renderArchiveTableHTML('arsip_undangan', 'Arsip Undangan')}
+      `;
+    }
+
+    function buildUndanganHtml(d) {
+      const nama = String(d.kepada || '').split('\n').map(x => x.trim()).filter(Boolean);
+      const hari = d.tgl_acara ? ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date(d.tgl_acara).getDay()] : '-';
+      const jabatan = (d.ttd === 'sekdes' ? 'SEKRETARIS DESA ' : 'KEPALA DESA ') + settings.desa;
+      const pejabat = d.ttd === 'sekdes' ? settings.sekdes : settings.kades;
+      const baris = (label, isi) => `<tr><td style="width:110px;vertical-align:top;">${label}</td><td style="width:12px;vertical-align:top;">:</td><td>${isi}</td></tr>`;
+      return nama.map((n, i) => `
+        ${i ? '<div class="page-break"></div>' : ''}
+        <div class="page-sheet" style="font-size:10.5pt;line-height:1.55;">
+          ${kopSuratHTML()}
+          <div style="text-align:right;">${esc(settings.desa)}, ${esc(formatTanggalIndo(d.tgl))}</div>
+          <table style="width:100%;margin-bottom:12px;">
+            ${baris('Nomor', esc(d.no_surat))}${baris('Sifat', esc(d.sifat || '-'))}${baris('Lampiran', esc(d.lampiran || '-'))}${baris('Perihal', '<b>' + esc(d.perihal || 'Undangan') + '</b>')}
+          </table>
+          <div style="margin-bottom:12px;">Kepada Yth :<br><b>${esc(n)}</b><br><br>Di -<br>&nbsp;&nbsp;&nbsp;&nbsp;TEMPAT</div>
+          <p>Dengan hormat,<br>Mengharap Dengan Hormat atas kehadiran Bapak/Ibu/Saudara pada ketentuan sebagai berikut :</p>
+          <table style="width:100%;margin:8px 0 8px 30px;">
+            ${baris('Hari', hari)}${baris('Tanggal', esc(formatTanggalIndo(d.tgl_acara)))}${baris('Waktu', esc(d.waktu || '-'))}${baris('Tempat', esc(d.tempat || '-'))}${baris('Acara', esc(d.acara))}
+          </table>
+          ${d.catatan ? `<p>Catatan : ${esc(d.catatan).replace(/\n/g, '<br>')}</p>` : ''}
+          <p>Demikian undangan ini kami sampaikan, atas perhatian dan kehadirannya diucapkan terima kasih.</p>
+          <div style="margin-top:30px;text-align:right;">${esc(jabatan)}<br><br><br><br><b><u>${esc(pejabat)}</u></b></div>
+        </div>`).join('');
+    }
+
+    function saveUndangan(e) {
+      e.preventDefault();
+      const d = {};
+      [...UNDANGAN_FIELDS.map(f => f[0]), 'ttd', 'kepada', 'catatan'].forEach(k => d[k] = document.getElementById('un_' + k).value.trim());
+      if (!d.kepada) { showToast('Isi minimal satu nama penerima.', true); return; }
+      const list = loadLS('tbl_arsip_undangan', []);
+      const isEdit = editingUndanganIndex !== null && !!list[editingUndanganIndex];
+      if (isEdit) list[editingUndanganIndex] = d; else list.unshift(d);
+      if (!saveLS('tbl_arsip_undangan', list)) return;
+      if (!isEdit) catatRegisterSurat(d.kepada.split('\n').join(', '), d.tempat, d.perihal || 'Undangan', d.acara, d.no_surat);
+      openPrintModal('Undangan - ' + d.acara, buildUndanganHtml(d), 'a4-portrait');
+      renderUndanganForm();
+    }
+
     // ---------- 12. PENGATURAN ----------
     function renderPengaturan() {
       if (currentUser.user !== 'administrator') { showToast('Akses ditolak.', true); return; }
@@ -3293,7 +3408,6 @@ function doPost(e) {
               <div><label class="font-semibold">URL Web App Google Apps Script</label><input id="set_gas" value="${esc(settings.gasUrl)}" placeholder="https://script.google.com/macros/s/..." class="w-full mt-1 px-3 py-1.5 rounded-lg border bg-white"></div>
               <div class="flex gap-2">
                 <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-700 text-white font-bold">Simpan Pengaturan</button>
-                <button type="button" onclick="document.getElementById('gasModal').classList.remove('hidden')" class="px-4 py-2 rounded-lg bg-blue-700 text-white font-bold">Kode Apps Script</button>
               </div>
             </form>
           </div>
@@ -3308,6 +3422,19 @@ function doPost(e) {
                     <button onclick="updateUserPass(${idx})" class="px-2.5 py-1 rounded bg-[#5c4033] text-white text-[11px]">Ubah</button>
                   </div>
                 </div>`).join('')}
+            </div>
+          </div>
+          <div class="cream-card rounded-2xl p-5 shadow-sm lg:col-span-2 text-xs">
+            <h3 class="font-bold text-sm text-[#4a3226] mb-3"><i class="fa-solid fa-code mr-2 text-amber-600"></i>Kode Google Apps Script (Code.gs)</h3>
+            <ol class="list-decimal ml-5 mb-3 space-y-1">
+              <li>Buat Google Spreadsheet, lalu buka <b>Ekstensi &rarr; Apps Script</b>.</li>
+              <li>Ganti isi <code>Code.gs</code> dengan kode di bawah, lalu simpan.</li>
+              <li>Klik <b>Deploy &rarr; Deployment baru &rarr; Aplikasi web</b> (Akses: <i>Siapa saja</i>).</li>
+              <li>Tempel URL Web App ke kolom URL di atas, lalu <b>Simpan Pengaturan</b>. Jangan bagikan URL tersebut.</li>
+            </ol>
+            <textarea readonly rows="12" class="w-full p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px]">${esc(document.getElementById('gasCodeText').value)}</textarea>
+            <div class="flex justify-end mt-2">
+              <button type="button" onclick="copyGasCode()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"><i class="fa-solid fa-copy mr-1"></i> Salin Kode</button>
             </div>
           </div>
         </div>`;
